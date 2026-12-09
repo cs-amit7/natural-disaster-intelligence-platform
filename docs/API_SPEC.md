@@ -13,7 +13,7 @@ Related: [ARCHITECTURE](ARCHITECTURE.md) · [DESIGN](DESIGN.md) · [ML_SPEC](ML_
 ```json
 { "error": { "code": "VALIDATION_ERROR", "message": "…", "details": [] } }
 ```
-- Error codes: `VALIDATION_ERROR` 400 · `UNAUTHENTICATED` 401 · `FORBIDDEN` 403 · `NOT_FOUND` 404 · `RATE_LIMITED` 429 · `UPSTREAM_ERROR` 502 · `INTERNAL` 500.
+- Error codes: `VALIDATION_ERROR` 400 · `UNAUTHENTICATED` 401 · `FORBIDDEN` 403 · `NOT_FOUND` 404 · `CONFLICT` 409 · `RATE_LIMITED` 429 · `UPSTREAM_ERROR` 502 · `INTERNAL` 500.
 - Rate limits (suggested): auth 10/min/IP, report create 5/min/user, others 100/min/IP.
 
 ## 2. Auth

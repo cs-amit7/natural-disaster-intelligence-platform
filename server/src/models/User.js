@@ -38,10 +38,31 @@ const userSchema = new mongoose.Schema(
       type: [String],
       default: [],
     },
+    refreshTokenHash: {
+      type: String,
+      default: null,
+      select: false,
+    },
   },
   {
     collection: "users",
     timestamps: { createdAt: true, updatedAt: false },
+    toJSON: {
+      transform(_doc, ret) {
+        delete ret.passwordHash;
+        delete ret.refreshTokenHash;
+        delete ret.__v;
+        return ret;
+      },
+    },
+    toObject: {
+      transform(_doc, ret) {
+        delete ret.passwordHash;
+        delete ret.refreshTokenHash;
+        delete ret.__v;
+        return ret;
+      },
+    },
   }
 );
 

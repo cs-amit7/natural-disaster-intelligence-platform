@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import cookieParser from "cookie-parser";
 import cors from "cors";
 import express from "express";
 import helmet from "helmet";
@@ -7,8 +8,14 @@ import {
   createErrorHandler,
   notFoundHandler,
 } from "./middleware/errorHandler.js";
-import { createRateLimiter } from "./middleware/rateLimiter.js";
+import {
+  createAuthLimiter,
+  createRateLimiter,
+} from "./middleware/rateLimiter.js";
 import { createRequestLogger } from "./middleware/requestLogger.js";
+import { sanitizeMongo } from "./middleware/sanitizeMongo.js";
+import { createAdminRouter } from "./routes/adminRoutes.js";
+import { createAuthRouter } from "./routes/authRoutes.js";
 import { AppError } from "./utils/AppError.js";
 import { createLogger } from "./utils/logger.js";
 
@@ -40,6 +47,8 @@ export function createApp(options = {}) {
   );
 
   app.use(express.json({ limit: "1mb" }));
+  app.use(cookieParser());
+  app.use(sanitizeMongo);
   app.use(createRequestLogger(logger));
 
   const limiter =
@@ -51,6 +60,8 @@ export function createApp(options = {}) {
     });
   app.use(limiter);
 
+  const authRateLimiter = options.authLimiter ?? createAuthLimiter();
+
   app.get("/api/health", (_req, res) => {
     res.status(200).json({
       status: "ok",
@@ -58,6 +69,9 @@ export function createApp(options = {}) {
       version: pkg.version,
     });
   });
+
+  app.use("/api/auth", createAuthRouter({ config, limiter: authRateLimiter }));
+  app.use("/api/admin", createAdminRouter({ config }));
 
   app.use(notFoundHandler);
   app.use(createErrorHandler({ nodeEnv: config.nodeEnv, log: logger }));

@@ -24,8 +24,12 @@ export const globalLimiter = createRateLimiter({
   message: "Too many requests, please try again later",
 });
 
-export const authLimiter = createRateLimiter({
-  windowMs: 60_000,
-  limit: 10,
-  message: "Too many authentication attempts, please try again later",
-});
+export function createAuthLimiter() {
+  return createRateLimiter({
+    windowMs: 60_000,
+    limit: 10,
+    message: "Too many authentication attempts, please try again later",
+  });
+}
+
+export const authLimiter = createAuthLimiter();
