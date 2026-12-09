@@ -52,7 +52,15 @@ const envSchema = z
         .enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"])
         .optional()
     ),
-    MONGODB_URI: optionalString,
+    MONGODB_URI: z
+      .string({ error: "MONGODB_URI is required" })
+      .trim()
+      .min(1, "MONGODB_URI is required")
+      .refine(
+        (val) =>
+          val.startsWith("mongodb://") || val.startsWith("mongodb+srv://"),
+        "MONGODB_URI must start with mongodb:// or mongodb+srv://"
+      ),
     JWT_ACCESS_SECRET: optionalString,
     JWT_REFRESH_SECRET: optionalString,
     COOKIE_DOMAIN: optionalString,
@@ -69,6 +77,8 @@ const envSchema = z
     FIRMS_MAP_KEY: optionalString,
     EMAIL_PROVIDER_API_KEY: optionalString,
     EMAIL_FROM: optionalString,
+    SEED_ADMIN_PASSWORD: optionalString,
+    SEED_AUTHORITY_PASSWORD: optionalString,
   })
   .superRefine((data, ctx) => {
     const rawOrigin = data.CLIENT_ORIGIN;
@@ -76,7 +86,7 @@ const envSchema = z
     if (rawOrigin === undefined) {
       if (data.NODE_ENV === "production") {
         ctx.addIssue({
-          code: z.ZodIssueCode.custom,
+          code: "custom",
           path: ["CLIENT_ORIGIN"],
           message: "CLIENT_ORIGIN is required in production",
         });
@@ -86,7 +96,7 @@ const envSchema = z
 
     if (rawOrigin.trim() === "") {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: "custom",
         path: ["CLIENT_ORIGIN"],
         message: "CLIENT_ORIGIN cannot be empty",
       });
@@ -97,7 +107,7 @@ const envSchema = z
       parseClientOrigins(rawOrigin);
     } catch (err) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: "custom",
         path: ["CLIENT_ORIGIN"],
         message: err.message,
       });
@@ -140,5 +150,7 @@ export function loadConfig(env = process.env) {
     firmsMapKey: parsed.FIRMS_MAP_KEY,
     emailProviderApiKey: parsed.EMAIL_PROVIDER_API_KEY,
     emailFrom: parsed.EMAIL_FROM,
+    seedAdminPassword: parsed.SEED_ADMIN_PASSWORD,
+    seedAuthorityPassword: parsed.SEED_AUTHORITY_PASSWORD,
   };
 }

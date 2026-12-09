@@ -1,0 +1,70 @@
+{
+  "notice": "PLACEHOLDER SHELTERS — linked to placeholder regions; update when pilot region is finalized.",
+  "shelters": [
+    {
+      "name": "Central Relief Camp North",
+      "location": {
+        "type": "Point",
+        "coordinates": [77.2167, 28.6328]
+      },
+      "capacity": 350,
+      "occupancy": 0,
+      "contact": "+91-11-2300-0001",
+      "facilities": ["water", "medical", "food", "power"],
+      "regionId": "PLACEHOLDER-NORTH",
+      "active": true
+    },
+    {
+      "name": "North Community School Shelter",
+      "location": {
+        "type": "Point",
+        "coordinates": [77.185, 28.685]
+      },
+      "capacity": 200,
+      "occupancy": 0,
+      "contact": "+91-11-2300-0002",
+      "facilities": ["water", "toilets", "bedding"],
+      "regionId": "PLACEHOLDER-NORTH",
+      "active": true
+    },
+    {
+      "name": "East Basin Relief Center",
+      "location": {
+        "type": "Point",
+        "coordinates": [77.442, 28.661]
+      },
+      "capacity": 500,
+      "occupancy": 0,
+      "contact": "+91-120-2300-0003",
+      "facilities": ["water", "medical", "food", "accessibility"],
+      "regionId": "PLACEHOLDER-EAST",
+      "active": true
+    },
+    {
+      "name": "East High School Evacuation Point",
+      "location": {
+        "type": "Point",
+        "coordinates": [77.48, 28.69]
+      },
+      "capacity": 250,
+      "occupancy": 0,
+      "contact": "+91-120-2300-0004",
+      "facilities": ["water", "power"],
+      "regionId": "PLACEHOLDER-EAST",
+      "active": true
+    },
+    {
+      "name": "South Civic Hall Shelter",
+      "location": {
+        "type": "Point",
+        "coordinates": [77.032, 28.465]
+      },
+      "capacity": 300,
+      "occupancy": 0,
+      "contact": "+91-124-2300-0005",
+      "facilities": ["water", "food", "medical"],
+      "regionId": "PLACEHOLDER-SOUTH",
+      "active": true
+    }
+  ]
+}

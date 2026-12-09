@@ -1,0 +1,35 @@
+{
+  "notice": "PLACEHOLDER REGIONS — replace with real pilot regions once decided in T1.1 (ADR-014).",
+  "regions": [
+    {
+      "_id": "PLACEHOLDER-NORTH",
+      "name": "[PLACEHOLDER] North Pilot District",
+      "type": "district",
+      "centroid": {
+        "type": "Point",
+        "coordinates": [77.209, 28.6139]
+      },
+      "bbox": [77.05, 28.45, 77.38, 28.8]
+    },
+    {
+      "_id": "PLACEHOLDER-EAST",
+      "name": "[PLACEHOLDER] East River Basin District",
+      "type": "district",
+      "centroid": {
+        "type": "Point",
+        "coordinates": [77.4538, 28.6692]
+      },
+      "bbox": [77.32, 28.52, 77.62, 28.82]
+    },
+    {
+      "_id": "PLACEHOLDER-SOUTH",
+      "name": "[PLACEHOLDER] South Grid Zone",
+      "type": "grid",
+      "centroid": {
+        "type": "Point",
+        "coordinates": [77.0266, 28.4595]
+      },
+      "bbox": [76.9, 28.32, 77.18, 28.58]
+    }
+  ]
+}

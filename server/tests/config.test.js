@@ -1,20 +1,22 @@
 import { describe, expect, it } from "vitest";
 import { loadConfig } from "../src/config/env.js";
 
+const VALID_MONGO_URI = "mongodb://localhost:27017/ndip-test";
+
 describe("loadConfig", () => {
   it("loads valid defaults and optional placeholders", () => {
     const config = loadConfig({
       NODE_ENV: "development",
       PORT: "5000",
       CLIENT_ORIGIN: "http://localhost:5173",
-      MONGODB_URI: "",
+      MONGODB_URI: VALID_MONGO_URI,
       CLOUDINARY_CLOUD_NAME: "",
     });
 
     expect(config.nodeEnv).toBe("development");
     expect(config.port).toBe(5000);
+    expect(config.mongodbUri).toBe(VALID_MONGO_URI);
     expect(config.clientOrigins).toEqual(["http://localhost:5173"]);
-    expect(config.mongodbUri).toBeUndefined();
     expect(config.cloudinary.cloudName).toBeUndefined();
   });
 
@@ -23,6 +25,7 @@ describe("loadConfig", () => {
       NODE_ENV: "production",
       PORT: "8080",
       CLIENT_ORIGIN: "http://localhost:5173, https://ndip.example.com ",
+      MONGODB_URI: VALID_MONGO_URI,
     });
 
     expect(config.port).toBe(8080);
@@ -32,12 +35,32 @@ describe("loadConfig", () => {
     ]);
   });
 
+  it("fails fast when MONGODB_URI is missing or invalid", () => {
+    expect(() =>
+      loadConfig({
+        NODE_ENV: "development",
+        PORT: "5000",
+        CLIENT_ORIGIN: "http://localhost:5173",
+      })
+    ).toThrow(/Invalid environment configuration:.*MONGODB_URI/);
+
+    expect(() =>
+      loadConfig({
+        NODE_ENV: "development",
+        PORT: "5000",
+        CLIENT_ORIGIN: "http://localhost:5173",
+        MONGODB_URI: "postgres://localhost:5432/ndip",
+      })
+    ).toThrow(/Invalid environment configuration:.*MONGODB_URI/);
+  });
+
   it("fails fast on invalid NODE_ENV", () => {
     expect(() =>
       loadConfig({
         NODE_ENV: "staging",
         PORT: "5000",
         CLIENT_ORIGIN: "http://localhost:5173",
+        MONGODB_URI: VALID_MONGO_URI,
       })
     ).toThrow(/Invalid environment configuration:.*NODE_ENV/);
   });
@@ -48,6 +71,7 @@ describe("loadConfig", () => {
         NODE_ENV: "development",
         PORT: "not-a-number",
         CLIENT_ORIGIN: "http://localhost:5173",
+        MONGODB_URI: VALID_MONGO_URI,
       })
     ).toThrow(/Invalid environment configuration:.*PORT/);
 
@@ -56,6 +80,7 @@ describe("loadConfig", () => {
         NODE_ENV: "development",
         PORT: "70000",
         CLIENT_ORIGIN: "http://localhost:5173",
+        MONGODB_URI: VALID_MONGO_URI,
       })
     ).toThrow(/Invalid environment configuration:.*PORT/);
   });
@@ -66,6 +91,7 @@ describe("loadConfig", () => {
         NODE_ENV: "development",
         PORT: "5000",
         CLIENT_ORIGIN: "not-a-valid-url",
+        MONGODB_URI: VALID_MONGO_URI,
       })
     ).toThrow(/Invalid environment configuration:.*CLIENT_ORIGIN/);
 
@@ -74,6 +100,7 @@ describe("loadConfig", () => {
         NODE_ENV: "development",
         PORT: "5000",
         CLIENT_ORIGIN: "",
+        MONGODB_URI: VALID_MONGO_URI,
       })
     ).toThrow(/Invalid environment configuration:.*CLIENT_ORIGIN/);
 
@@ -81,6 +108,7 @@ describe("loadConfig", () => {
       loadConfig({
         NODE_ENV: "production",
         PORT: "5000",
+        MONGODB_URI: VALID_MONGO_URI,
       })
     ).toThrow(/Invalid environment configuration:.*CLIENT_ORIGIN/);
   });

@@ -17,6 +17,7 @@ function buildTestConfig(overrides = {}) {
     NODE_ENV: "test",
     PORT: "5000",
     CLIENT_ORIGIN: "http://localhost:5173,https://app.ndip.test",
+    MONGODB_URI: "mongodb://localhost:27017/ndip-test",
     ...overrides,
   });
 }
