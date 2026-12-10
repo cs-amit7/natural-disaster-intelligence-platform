@@ -1,5 +1,7 @@
 # Natural Disaster Intelligence Platform (NDIP)
 
+[![CI](https://github.com/cs-amit7/natural-disaster-intelligence-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/cs-amit7/natural-disaster-intelligence-platform/actions/workflows/ci.yml)
+
 A multi-hazard platform that **predicts or monitors disaster risk, maps it, collects citizen reports, and gives authorities one dashboard** to act from.
 
 > Status: under development. Risk outputs are informational and **not a replacement for official IMD / NDMA warnings**.

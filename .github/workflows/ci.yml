@@ -1,0 +1,128 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  server:
+    name: Server
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+    env:
+      NODE_ENV: test
+      PORT: "5000"
+      LOG_LEVEL: silent
+      CLIENT_ORIGIN: http://localhost:5173
+      MONGODB_URI: mongodb://dummy-ci-user:dummy-ci-pass@localhost:27017/ndip-ci-placeholder
+      JWT_ACCESS_SECRET: dummy-ci-access-secret-not-for-production-0000
+      JWT_REFRESH_SECRET: dummy-ci-refresh-secret-not-for-production-0000
+      COOKIE_SAMESITE: lax
+      COOKIE_DOMAIN: localhost
+      ML_SERVICE_URL: http://localhost:8000
+      ML_SERVICE_KEY: dummy-ci-ml-service-key-not-real
+      INTERNAL_INGEST_KEY: dummy-ci-internal-ingest-key-not-real
+      SEED_ADMIN_PASSWORD: dummy-ci-seed-admin-password
+      SEED_AUTHORITY_PASSWORD: dummy-ci-seed-authority-password
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+
+      - name: Cache MongoDB Memory Server binaries
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/mongodb-binaries
+          key: ${{ runner.os }}-mongoms-${{ hashFiles('server/package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-mongoms-
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run linter
+        run: npm run lint
+
+      - name: Run tests
+        run: npm test
+
+      - name: Run dependency audit
+        run: npm audit --omit=dev --audit-level=high
+
+  client:
+    name: Client
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: client
+    env:
+      VITE_API_BASE_URL: http://localhost:5000/api
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build client
+        run: npm run build
+
+  ml-service:
+    name: ML Service
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ml-service
+    env:
+      ML_SERVICE_KEY: dummy-ci-ml-service-key-not-real
+      MODEL_DIR: ./models
+      LOG_LEVEL: info
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: ml-service/requirements.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pip-audit
+
+      - name: Run ruff check
+        run: ruff check .
+
+      - name: Run pytest
+        run: pytest
+
+      - name: Run pip-audit
+        run: pip-audit
