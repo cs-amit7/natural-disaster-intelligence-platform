@@ -30,7 +30,7 @@ Consequences:
 | 013 | Auth via JWT in httpOnly cookies | Accepted |
 | 014 | Pilot region | Proposed |
 | 015 | Time-based evaluation + PR-AUC/recall | Accepted |
-| 016 | Styling approach (Tailwind vs CSS modules) | Proposed |
+| 016 | Styling approach (Tailwind vs CSS modules) | Accepted |
 | 017 | Free-tier hosting stack | Accepted (verify limits) |
 | 018 | Tooling: Antigravity builds, Claude reviews | Accepted |
 
@@ -121,7 +121,7 @@ Proposed · open
 **Decision:** chronological splits; report PR-AUC, recall, F1, Brier; compare to baselines; no accuracy-only claims.
 
 ## ADR-016 — Styling approach
-Proposed · open
+2026-12-10 · Accepted: Tailwind CSS
 **Options:** Tailwind CSS; CSS modules. Pick at T0.6 and record here.
 
 ## ADR-017 — Free-tier hosting stack

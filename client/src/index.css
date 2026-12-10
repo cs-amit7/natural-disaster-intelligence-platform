@@ -1,0 +1,9 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+@theme {
+  --color-risk-low: #2e7d32;
+  --color-risk-medium: #f9a825;
+  --color-risk-high: #c62828;
+  --color-risk-stale: #757575;
+}
