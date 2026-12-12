@@ -1,4 +1,4 @@
-# ARCHITECTURE — NDIP
+# ARCHITECTURE — NDIP (v2, see §11 for additions)
 
 Related: [PRD](PRD.md) · [DESIGN](DESIGN.md) · [API_SPEC](API_SPEC.md) · [ML_SPEC](ML_SPEC.md) · [DEPLOYMENT](DEPLOYMENT.md)
 
@@ -113,3 +113,37 @@ Designed for a pilot region and demo load. Growth path if needed: move ingestion
 
 ## 10. Observability
 Structured JSON logs, `/health` endpoints, `ingest_runs` collection, simple admin view of last run status.
+
+## 11. v2 additions
+
+### 11.1 New modules (all inside the existing Node API; no new services)
+| Module | Responsibility | Collections |
+|---|---|---|
+| **geo** | State/district directory, boundaries, name matching | `states`, `districts`, `district_boundaries` |
+| **floodAssessment** | Orchestrates rainfall fetch → trigger rule → ML severity call → response; logs assessments | `flood_assessments` |
+| **assistance** | Aid-request tickets, status workflow, allocation | `assistance_requests` |
+| **alerts** | Official alerts + automatic High-risk alerts, expiry job | `alerts`, `subscriptions` |
+| **resources** | Teams/shelters/supplies/equipment, readiness, verified vs sample, allocation | `resources` |
+| **monitoring** | Aggregates ingest runs, freshness, source and model status | `ingest_runs` (read) |
+| **hazardCatalog** | Config + readiness labels for the Risk Assessment cards | `hazard_catalog` |
+
+### 11.2 Flood assessment flow (on demand, authority/admin)
+1. Client `POST /api/flood/assess` (district code + date + mode).
+2. Server resolves the district from the directory (reject unmatched).
+3. `auto`: fetch 10-day gridded rainfall from Open-Meteo (timeout/retry; failure → `RAINFALL_UNAVAILABLE`, never zeros). `manual`: validate monotonic inputs.
+4. Compute the **trigger** (IMD 24 h category + tuned accumulation).
+5. Call ML `POST /predict/flood-severity` (key-protected). If the ML service is down → `MODEL_UNAVAILABLE 503` (retryable).
+6. Compose response (trigger, conditional severity, notes), store in `flood_assessments`, return.
+
+### 11.3 Data-status propagation
+Every risk, resource and rainfall record carries `dataStatus`. The API never returns a number for `unavailable`; the client renders a single `StatusBadge` component (see DESIGN §2.1). Sample records are excluded from verified aggregates **in the query layer**, not only in the UI.
+
+### 11.4 Cyclone ingestion
+A scheduled adapter pulls GDACS events inside the Bay of Bengal / Arabian Sea boxes, normalises intensity to the IMD classes, and for each coastal district computes distance/approach and forecast gusts to produce the unified risk record (`method: alert`).
+
+### 11.5 Security additions
+- Role checks on all new routes: assistance create = citizen+, triage/allocate/alerts/resources write = authority+, verify resource = admin.
+- Ticket IDs are random (not sequential) to avoid enumeration; ownership checks on `/assistance/:ticketId`.
+- Phone numbers stripped from responses for non-owner/non-authority callers; reviewer email never returned (display name/role only).
+- Allocation uses an atomic update (`$inc` with a guard on available quantity) to avoid over-allocation under concurrency.
+- Alert text is plain text (no HTML) and length-limited; every create/cancel audit-logged.

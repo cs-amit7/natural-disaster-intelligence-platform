@@ -1,4 +1,4 @@
-# TESTING — NDIP
+# TESTING — NDIP (v2)
 
 Related: [PRD](PRD.md) · [API_SPEC](API_SPEC.md) · [ML_SPEC](ML_SPEC.md) · [TASKS](TASKS.md)
 
@@ -75,6 +75,67 @@ Mock all external APIs (Open-Meteo, USGS, FIRMS, GDACS) in automated tests using
 | TC-M07 | Deterministic training with fixed seed | same metrics ±tolerance |
 | TC-M08 | Model file loads and predicts on a golden sample | expected probability range |
 
+## 6A. Flood Assessment and trigger (v2)
+| ID | Case | Expected |
+|---|---|---|
+| TC-F01 | Manual input violating `1d ≤ 3d ≤ … ≤ 10d` | 422 naming the violated pair; ML service not called |
+| TC-F02 | Auto mode, Open-Meteo timeout | 502 `RAINFALL_UNAVAILABLE`; no zero-filled values; no model call |
+| TC-F03 | Rainfall ≈ 0 mm in all windows | trigger `none`; headline "No rainfall trigger detected"; severity only as conditional note |
+| TC-F04 | 24 h rainfall at 64.4 / 64.5 / 115.5 / 115.6 mm | trigger/level boundaries match HAZARD_CATALOG §2A |
+| TC-F05 | ML service returns 503 | client gets `MODEL_UNAVAILABLE 503`, retry UI shown, no fake result |
+| TC-F06 | Response always includes `calibrated:false` and the note "not a probability" until calibration is approved | present |
+| TC-F07 | Citizen calls `/flood/assess` | 403 |
+| TC-F08 | District code not in directory | 404/422 `DISTRICT_NOT_MATCHED` |
+| TC-F09 | Severe class + trigger ≥ possible | map level bumped one step (max High) |
+| TC-F10 | `/predict/flood-severity` missing a feature or `month` = 13 | 422 |
+
+## 6B. Directory and geography
+| ID | Case | Expected |
+|---|---|---|
+| TC-D01 | `/geo/districts?stateCode=X` | only that state's districts |
+| TC-D02 | District without boundary | `boundaryReady=false`; boundary endpoint 404 `BOUNDARY_UNAVAILABLE`; UI says "boundary unavailable" |
+| TC-D03 | Dataset name with alias/old spelling | matched to the correct code; unmatched names logged, not dropped |
+| TC-D04 | Risk Assessment for a district that exists but has no data | "Data unavailable" badge, never blank or zero |
+
+## 6C. Assistance requests
+| ID | Case | Expected |
+|---|---|---|
+| TC-S01 | Create request with valid data | 201, ticket ID matches `AST-YYYYMMDD-XXXXXX`, status `pending_review`, history has 1 entry |
+| TC-S02 | Ticket IDs unique over many creations | no collisions |
+| TC-S03 | Citizen reads another user's ticket | 403/404 |
+| TC-S04 | Non-owner/non-authority response | `contactPhone` absent |
+| TC-S05 | Valid transitions only (`pending_review→approved→in_progress→fulfilled`) | others 400 `INVALID_TRANSITION` |
+| TC-S06 | Allocate quantity > available | 409 `INSUFFICIENT_QUANTITY`; nothing changed |
+| TC-S07 | Two concurrent allocations of the last unit | exactly one succeeds |
+| TC-S08 | Status change | history entry with actor role/name, timestamp, note; audit log written |
+
+## 6D. Official alerts
+| ID | Case | Expected |
+|---|---|---|
+| TC-O01 | Citizen creates alert | 403 |
+| TC-O02 | Create without `validUntil` | 400 |
+| TC-O03 | Alert passes `validUntil` | no longer returned by `/alerts` (expired) |
+| TC-O04 | Cancel | status `cancelled`, audit entry, disappears from public list |
+| TC-O05 | Auto alert vs official alert | `origin` shown; auto ones marked "Automatic" in UI |
+| TC-O06 | HTML in message | rendered as plain text (no script execution) |
+
+## 6E. Resources and data status
+| ID | Case | Expected |
+|---|---|---|
+| TC-X01 | `/resources/summary` with sample + verified records | sample never counted in verified totals |
+| TC-X02 | Authority creates a resource | `dataStatus: sample` by default |
+| TC-X03 | Non-admin calls verify | 403; admin verify sets `verifiedBy/At` + audit entry |
+| TC-X04 | Filters (type, status, state, district, q) | correct subsets |
+| TC-X05 | Missing data in any card | "Data unavailable" badge; the UI test fails if a `0` is rendered for a null value |
+| TC-X06 | `StatusBadge` renders every status with text (not colour only) | pass |
+
+## 6F. Privacy
+| ID | Case | Expected |
+|---|---|---|
+| TC-P01 | Reviewer shown on a report | display name/role only, no email |
+| TC-P02 | Public verified-reports feed | coordinates rounded |
+| TC-P03 | Seed/demo data | contains no real names, emails or phone numbers |
+
 ## 7. Frontend and UAT checklist
 - [ ] Map loads, tiles render, layer toggles work, legend correct.
 - [ ] Risk colours also have text labels/icons.
@@ -85,6 +146,14 @@ Mock all external APIs (Open-Meteo, USGS, FIRMS, GDACS) in automated tests using
 - [ ] Cold start (sleeping backend) shows a loading state, not an error.
 - [ ] Keyboard navigation and focus order sane on forms.
 - [ ] Earthquake view shows "cannot be predicted" notice.
+
+- [ ] Risk Assessment: selecting a state loads its districts; district without boundary shows the right message; hazard cards show honest readiness labels.
+- [ ] Flood Assessment: monotonic validation message appears; ML-down state offers Retry; "No rainfall trigger detected" headline when rainfall is ~0.
+- [ ] Assistance flow end to end (create → approve → allocate → fulfilled) visible to the citizen.
+- [ ] Official alert appears on Public Alerts and the banner, then disappears after cancel/expiry.
+- [ ] Verified vs Sample tabs never mix totals.
+- [ ] Citizen opening Government Dashboard sees "Official access required" (not a blank page).
+- [ ] Notice banner and emergency-numbers banner visible on every page.
 
 ## 8. Security checklist
 - [ ] Passwords hashed; no secrets in repo; `.env` ignored.

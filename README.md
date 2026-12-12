@@ -1,18 +1,18 @@
 # Natural Disaster Intelligence Platform (NDIP)
 
-[![CI](https://github.com/cs-amit7/natural-disaster-intelligence-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/cs-amit7/natural-disaster-intelligence-platform/actions/workflows/ci.yml)
-
 A multi-hazard platform that **predicts or monitors disaster risk, maps it, collects citizen reports, and gives authorities one dashboard** to act from.
 
-> Status: under development. Risk outputs are informational and **not a replacement for official IMD / NDMA warnings**.
-
 ## Features
-- **Risk engine** — Low / Medium / High per area via one unified schema; each risk shows its method (ML, index-based, or monitored) and source.
-- **Hazards (phased)** — P1: flood (ML), heatwave (rules + ML) · P2: cold wave, drought (SPI), earthquake monitor, forest fire · P3: landslide, cyclone alerts.
-- **Interactive map** — Leaflet + OpenStreetMap with hazard layers, shelters, citizen reports, live weather markers.
-- **Citizen reporting** — register/login, incident report with image + location, SOS request, status tracking.
-- **Government dashboard** — reports, verification workflow, predictions, analytics, shelters, rescue status.
-- **Alerts** — area + hazard subscriptions (P2).
+- **Risk Assessment** — national overview with a state/district selector and a readiness card for every hazard (model, rule, feed, or planned), so nothing is overstated.
+- **Hazards (phased)** — P1: flood (rainfall trigger + conditional severity), heatwave (rules + ML), heavy rainfall (rule) · P2: cyclone (alerts + coastal exposure), cold wave, drought (SPI), earthquake monitor, forest fire · P3: landslide, thunderstorm/lightning, tsunami alerts, air quality.
+- **Flood Assessment** (officials) — fetch 10-day district rainfall or enter it manually, see the trigger status and the *conditional* severity class with an uncalibrated-score notice.
+- **Interactive map** — Leaflet + OpenStreetMap with hazard layers, district boundaries, resources/shelters, verified reports, live weather markers.
+- **Citizen reporting hub** — observations with severity and location, emergency SOS, emergency assistance requests with ticket IDs, status tracking, public verified-reports feed.
+- **Government dashboard** — Overview, Incident Management, Alert Management, Resource Management, Assistance Requests, Monitoring.
+- **Official alerts** — authorities publish region/hazard alerts with expiry; automatic High-risk alerts are clearly marked.
+- **Honest data labels** — every number is badged Verified / Live / Sample / Data unavailable / Planned; sample data is never mixed into verified totals.
+
+> Status: under development. Risk outputs are decision-support information and **not a replacement for official IMD / NDMA / INCOIS warnings**.
 
 ## Architecture (short)
 ```
@@ -82,7 +82,7 @@ See `.env.example` in each folder. Full list in [docs/DEPLOYMENT.md](docs/DEPLOY
 | [PROMPT_PACK](docs/PROMPT_PACK.md) | prompts for Antigravity and Claude |
 
 ## Data sources
-Open-Meteo (weather, flood discharge, air quality), IMD / NOAA historical data, NASA POWER, NASA FIRMS, USGS earthquakes, GDACS. Always check each provider's terms.
+Open-Meteo (weather, gridded rainfall, flood discharge, air quality), IMD / NOAA historical data, INDOFLOODS-type flood-event data (check licence), NASA POWER, NASA FIRMS, USGS earthquakes/tsunami flag, GDACS cyclones. Always check each provider's terms.
 
 ## License
 TBD

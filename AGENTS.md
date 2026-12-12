@@ -42,8 +42,18 @@ Docs: `docs/PRD.md`, `ARCHITECTURE.md`, `DESIGN.md`, `API_SPEC.md`, `ML_SPEC.md`
 - Predict-ahead labels; **no feature may use information after time t**.
 - Chronological splits only; always report baselines, PR-AUC, recall, confusion matrix.
 - Never present synthetic/proxy labels as real; document in `ml-service/data/README.md`.
-- Earthquakes are **monitored, never predicted**.
+- Earthquakes are **monitored, never predicted**. Flood severity is **conditional** and never an occurrence forecast (ML_SPEC §13).
 - Every risk shows method, source, computedAt; stale data is flagged.
+
+## UI, content and privacy rules
+- Use the shared `StatusBadge` for every data element; missing data is **"Data unavailable"**, never `0`.
+- Flood Assessment copy: the headline is the **rainfall trigger**; severity is always conditional ("if a flood occurs"); never show a percentage or call it a "predicted flood" (see ML_SPEC §13.3).
+- Sample/demonstration data must be flagged `dataStatus: sample` and kept out of verified totals (in the query, not just the UI).
+- All state/district choices use **directory codes** (`/api/geo`), never free-text names.
+- Never display reviewer emails; show name/role. Return `contactPhone` only to the requester and authorities.
+- Don't put real names, emails, phone numbers or keys in seed data, tests, docs or screenshots.
+- Alert and report text is plain text; escape on render.
+- Cyclones, earthquakes, tsunamis: show official sources and links; we aggregate and add context, we don't issue our own track forecasts or earthquake predictions.
 
 ## Definition of done
 - [ ] Task acceptance criteria met
