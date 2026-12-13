@@ -15,6 +15,7 @@ describe("loadConfig", () => {
 
     expect(config.nodeEnv).toBe("development");
     expect(config.port).toBe(5000);
+    expect(config.trustProxyHops).toBe(1);
     expect(config.mongodbUri).toBe(VALID_MONGO_URI);
     expect(config.clientOrigins).toEqual(["http://localhost:5173"]);
     expect(config.cloudinary.cloudName).toBeUndefined();
@@ -111,5 +112,39 @@ describe("loadConfig", () => {
         MONGODB_URI: VALID_MONGO_URI,
       })
     ).toThrow(/Invalid environment configuration:.*CLIENT_ORIGIN/);
+  });
+
+  it("parses TRUST_PROXY_HOPS within 0-3 and rejects invalid values", () => {
+    for (const hops of ["0", "1", "2", "3"]) {
+      const config = loadConfig({
+        NODE_ENV: "production",
+        PORT: "5000",
+        TRUST_PROXY_HOPS: hops,
+        CLIENT_ORIGIN: "https://ndip.example.com",
+        MONGODB_URI: VALID_MONGO_URI,
+      });
+      expect(config.trustProxyHops).toBe(Number(hops));
+    }
+
+    const emptyDefault = loadConfig({
+      NODE_ENV: "production",
+      PORT: "5000",
+      TRUST_PROXY_HOPS: "",
+      CLIENT_ORIGIN: "https://ndip.example.com",
+      MONGODB_URI: VALID_MONGO_URI,
+    });
+    expect(emptyDefault.trustProxyHops).toBe(1);
+
+    for (const invalid of ["-1", "4", "1.5", "not-a-number"]) {
+      expect(() =>
+        loadConfig({
+          NODE_ENV: "production",
+          PORT: "5000",
+          TRUST_PROXY_HOPS: invalid,
+          CLIENT_ORIGIN: "https://ndip.example.com",
+          MONGODB_URI: VALID_MONGO_URI,
+        })
+      ).toThrow(/Invalid environment configuration:.*TRUST_PROXY_HOPS/);
+    }
   });
 });

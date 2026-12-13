@@ -248,4 +248,51 @@ describe("Server foundation", () => {
     expect(parsed.nested.refreshToken).toBe("[REDACTED]");
     expect(parsed.safeField).toBe("visible");
   });
+
+  it("sets trust proxy from TRUST_PROXY_HOPS only in production and keys rate limiting accordingly", async () => {
+    const devApp = createApp({
+      config: buildTestConfig({
+        NODE_ENV: "development",
+        TRUST_PROXY_HOPS: "2",
+      }),
+      logger: createLogger({ nodeEnv: "test", level: "silent" }),
+    });
+    expect(devApp.get("trust proxy")).toBe(false);
+
+    const defaultProdApp = createApp({
+      config: buildTestConfig({ NODE_ENV: "production" }),
+      logger: createLogger({ nodeEnv: "test", level: "silent" }),
+    });
+    expect(defaultProdApp.get("trust proxy")).toBe(1);
+
+    const twoHopProdApp = createApp({
+      config: buildTestConfig({
+        NODE_ENV: "production",
+        TRUST_PROXY_HOPS: "2",
+      }),
+      logger: createLogger({ nodeEnv: "test", level: "silent" }),
+      rateLimitMax: 2,
+    });
+    expect(twoHopProdApp.get("trust proxy")).toBe(2);
+
+    // With 2 trusted hops and 2 forwarded entries, the leftmost IP is the client IP
+    const ip1First = await request(twoHopProdApp)
+      .get("/api/health")
+      .set("X-Forwarded-For", "198.51.100.1, 203.0.113.10");
+    const ip1Second = await request(twoHopProdApp)
+      .get("/api/health")
+      .set("X-Forwarded-For", "198.51.100.1, 203.0.113.99");
+    const ip1Third = await request(twoHopProdApp)
+      .get("/api/health")
+      .set("X-Forwarded-For", "198.51.100.1, 203.0.113.10");
+    const ip2First = await request(twoHopProdApp)
+      .get("/api/health")
+      .set("X-Forwarded-For", "198.51.100.2, 203.0.113.10");
+
+    expect(ip1First.status).toBe(200);
+    expect(ip1Second.status).toBe(200);
+    expect(ip1Third.status).toBe(429);
+    expect(ip1Third.body.error.code).toBe("RATE_LIMITED");
+    expect(ip2First.status).toBe(200);
+  });
 });

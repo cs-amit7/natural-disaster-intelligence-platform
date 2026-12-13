@@ -31,6 +31,10 @@ export function createApp(options = {}) {
 
   const app = express();
 
+  if (config.nodeEnv === "production") {
+    app.set("trust proxy", config.trustProxyHops);
+  }
+
   app.use(helmet());
 
   app.use(

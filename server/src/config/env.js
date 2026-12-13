@@ -45,6 +45,10 @@ const envSchema = z
       emptyToUndefined,
       z.coerce.number().int().min(1).max(65535).default(5000)
     ),
+    TRUST_PROXY_HOPS: z.preprocess(
+      emptyToUndefined,
+      z.coerce.number().int().min(0).max(3).default(1)
+    ),
     CLIENT_ORIGIN: z.string().optional(),
     LOG_LEVEL: z.preprocess(
       emptyToUndefined,
@@ -131,6 +135,7 @@ export function loadConfig(env = process.env) {
   return {
     nodeEnv: parsed.NODE_ENV,
     port: parsed.PORT,
+    trustProxyHops: parsed.TRUST_PROXY_HOPS,
     clientOrigin: rawClientOrigin,
     clientOrigins,
     logLevel: parsed.LOG_LEVEL,
