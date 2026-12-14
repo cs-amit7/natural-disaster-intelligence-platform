@@ -2,6 +2,8 @@ export const USER_ROLES = ["citizen", "authority", "admin"];
 
 export const REGION_TYPES = ["district", "grid"];
 
+export const STATE_TYPES = ["state", "ut"];
+
 export const REPORT_TYPES = [
   "flood",
   "heatwave",

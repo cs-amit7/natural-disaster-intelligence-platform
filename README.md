@@ -90,5 +90,7 @@ See `.env.example` in each folder. Full list in [docs/DEPLOYMENT.md](docs/DEPLOY
 ## Data sources
 Open-Meteo (weather, gridded rainfall, flood discharge, air quality), IMD / NOAA historical data, INDOFLOODS-type flood-event data (check licence), NASA POWER, NASA FIRMS, USGS earthquakes/tsunami flag, GDACS cyclones. Always check each provider's terms.
 
+Administrative codes from the Local Government Directory (LGD), Government of India.
+
 ## License
 TBD

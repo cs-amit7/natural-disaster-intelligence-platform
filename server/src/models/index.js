@@ -1,9 +1,12 @@
 export * from "./constants.js";
 export { AuditLog } from "./AuditLog.js";
+export { District } from "./District.js";
+export { DistrictBoundary } from "./DistrictBoundary.js";
 export { HazardRisk } from "./HazardRisk.js";
 export { IngestRun } from "./IngestRun.js";
 export { Region } from "./Region.js";
 export { Report } from "./Report.js";
 export { Shelter } from "./Shelter.js";
+export { State } from "./State.js";
 export { User } from "./User.js";
 export { WeatherObservation } from "./WeatherObservation.js";

@@ -16,6 +16,7 @@ import { createRequestLogger } from "./middleware/requestLogger.js";
 import { sanitizeMongo } from "./middleware/sanitizeMongo.js";
 import { createAdminRouter } from "./routes/adminRoutes.js";
 import { createAuthRouter } from "./routes/authRoutes.js";
+import { createGeoRouter } from "./routes/geoRoutes.js";
 import { AppError } from "./utils/AppError.js";
 import { createLogger } from "./utils/logger.js";
 
@@ -76,6 +77,7 @@ export function createApp(options = {}) {
 
   app.use("/api/auth", createAuthRouter({ config, limiter: authRateLimiter }));
   app.use("/api/admin", createAdminRouter({ config }));
+  app.use("/api/geo", createGeoRouter());
 
   app.use(notFoundHandler);
   app.use(createErrorHandler({ nodeEnv: config.nodeEnv, log: logger }));
