@@ -13,9 +13,9 @@ Legend: `[x]` done · `[~]` built, awaiting your checks/commit · `[ ]` todo · 
 | 3 | T0.4 auth + roles | done |
 | 4 | T0.8 ML service base | done |
 | 5 | T0.9 CI | done |
-| 6 | T0.6, T0.7 client foundation | built — run checks, commit |
-| 6B | T0.10 first deploy | next |
-| 7 | T1.30 district directory + pilot seed + `/geo` API | |
+| 6 | T0.6, T0.7 client foundation | done |
+| 6B | T0.10 first deploy | done |
+| 7 | T1.30 district directory + pilot seed + `/geo` API | next |
 | 8 | T1.10–T1.14, T1.31 ingestion, heavy-rainfall rule, heatwave rules, risk APIs | |
 | 9 | T1.1–T1.7, T1.32 pilot region, data, flood severity model (offline work) | |
 | 10 | T1.8, T1.9 heatwave hybrid + ML endpoints (`flood-severity`, `heatwave`) | |
@@ -33,11 +33,11 @@ Legend: `[x]` done · `[~]` built, awaiting your checks/commit · `[ ]` todo · 
 - [x] **T0.3 (M)** Mongoose models + indexes + seed.
 - [x] **T0.4 (M)** Auth: register/login/logout/refresh/me, JWT cookies, roles.
 - [x] **T0.5 (S)** Rate limiting, CORS allow-list, helmet.
-- [~] **T0.6 (M)** Client base: Vite + React Router, layout, auth context, API client, role guards, "Official access required" page.
-- [~] **T0.7 (S)** Leaflet base map + legend.
+- [x] **T0.6 (M)** Client base: Vite + React Router, layout, auth context, API client, role guards, "Official access required" page.
+- [x] **T0.7 (S)** Leaflet base map + legend.
 - [x] **T0.8 (S)** ML service base: FastAPI, `/health`, `X-ML-Key`, error shape.
 - [x] **T0.9 (M)** CI: lint + test (+ audits) for server, client, ml-service.
-- [ ] **T0.10 (M)** First deploy of all services + DB + env vars (see DEPLOYMENT).
+- [x] **T0.10 (M)** First deploy of all services + DB + env vars (see DEPLOYMENT).
 
 ## Phase 1 — Core (flood trigger + severity, heatwave, heavy rainfall)
 **Gate:** all Must P1 requirements in PRD pass the test cases; demo flow works on deployed URLs.

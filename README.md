@@ -2,6 +2,12 @@
 
 A multi-hazard platform that **predicts or monitors disaster risk, maps it, collects citizen reports, and gives authorities one dashboard** to act from.
 
+## Live demo
+- App: https://natural-disaster-intelligence-platf.vercel.app
+- API health check: https://ndip-api.onrender.com/api/health
+
+> Hosted on free tiers: the first request after a quiet period can take about a minute while the API wakes up.
+
 ## Features
 - **Risk Assessment** — national overview with a state/district selector and a readiness card for every hazard (model, rule, feed, or planned), so nothing is overstated.
 - **Hazards (phased)** — P1: flood (rainfall trigger + conditional severity), heatwave (rules + ML), heavy rainfall (rule) · P2: cyclone (alerts + coastal exposure), cold wave, drought (SPI), earthquake monitor, forest fire · P3: landslide, thunderstorm/lightning, tsunami alerts, air quality.
